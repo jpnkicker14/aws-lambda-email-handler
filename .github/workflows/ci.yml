@@ -14,15 +14,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 20 is the floor declared in engines; 22 is the Lambda runtime
-        # consumers deploy on (nodejs22.x).
-        node-version: ["20", "22"]
+        # 22 is the floor declared in engines; 24 and 26 are the Lambda runtimes
+        # consumers deploy on (nodejs24.x, nodejs26.x).
+        node-version: ["22", "24", "26"]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
