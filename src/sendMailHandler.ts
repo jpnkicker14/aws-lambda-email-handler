@@ -200,7 +200,7 @@ function extractMultipart(event: APIGatewayEvent): Promise<PostBody> {
             fileStream.on("data", (data: Buffer) => chunks.push(data));
             fileStream.on("end", () => {
                 result.files.push({
-                    filename: info.filename,
+                    filename: info.filename ?? "",
                     contentType: info.mimeType,
                     content: Buffer.concat(chunks),
                 });
