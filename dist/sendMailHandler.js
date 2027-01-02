@@ -124,7 +124,7 @@ function extractMultipart(event) {
             fileStream.on("data", (data) => chunks.push(data));
             fileStream.on("end", () => {
                 result.files.push({
-                    filename: info.filename,
+                    filename: info.filename ?? "",
                     contentType: info.mimeType,
                     content: Buffer.concat(chunks),
                 });
