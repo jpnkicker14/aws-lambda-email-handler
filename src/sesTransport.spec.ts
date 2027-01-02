@@ -348,3 +348,36 @@ describe("attachments reach SES", () => {
         expect(sentRaw()).not.toContain("Content-Disposition: attachment");
     });
 });
+
+describe("only real uploads can become attachments", () => {
+    const SECRET = "server-only-contents";
+
+    beforeEach(() => {
+        sendSpy.mockReset();
+        sendSpy.mockResolvedValue({ MessageId: "0100000000000000-abc" });
+    });
+
+    it.each([
+        ["a server file path", { path: "package.json" }],
+        ["a URL", { href: "http://127.0.0.1:9/private" }],
+        ["inline text", SECRET],
+    ])("ignores a JSON `files` entry holding %s", async (_label, content) => {
+        const response = await invokeHandler(
+            makeHandler(),
+            buildEvent({ ...FIELDS, files: [{ filename: "x.txt", content }] })
+        );
+
+        expect(response.statusCode).toBe(200);
+        expect(sentRaw()).not.toContain("Content-Disposition: attachment");
+    });
+
+    it("ignores a multipart text field called `files`", async () => {
+        const response = await invokeHandler(
+            makeHandler(),
+            buildMultipartEvent(multipartBody({ ...FIELDS, files: SECRET }))
+        );
+
+        expect(response.statusCode).toBe(200);
+        expect(sentRaw()).not.toContain("Content-Disposition: attachment");
+    });
+});

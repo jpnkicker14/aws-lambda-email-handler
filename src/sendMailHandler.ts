@@ -130,8 +130,11 @@ export const createSendMailHandler = (config: SendMailConfig): Handler => {
                 replyTo: body.email,
             };
 
-            if (body.files) {
-                mailOptions.attachments = body.files.map((file) => ({
+            // Only multipart uploads may become attachments. A JSON `files` value is
+            // caller-controlled, and nodemailer would read `{ path }` or `{ href }`
+            // entries from this server's disk or network and mail them out.
+            if (isMultipart) {
+                mailOptions.attachments = body.files?.map((file) => ({
                     filename: file.filename,
                     content: file.content,
                 }));
@@ -208,6 +211,8 @@ function extractMultipart(event: APIGatewayEvent): Promise<PostBody> {
         });
 
         bb.on("field", (fieldname, value) => {
+            // `files` is reserved for real uploads.
+            if (fieldname === "files") return;
             (result as Record<string, unknown>)[fieldname] = value;
         });
         bb.on("error", reject);

@@ -76,6 +76,8 @@ The handler validates incoming payloads with AJV. A valid request must include:
 
 Requests sent with `multipart/form-data` can also include file attachments. Each file is streamed into memory as a `Buffer` and forwarded to SES as an attachment.
 
+Attachments come only from multipart file uploads. A `files` property in a JSON body is ignored. Versions before 3.0.2 attached it, which let a caller email themselves server files or fetched URLs, so upgrade from any earlier version.
+
 ## Local Development
 
 Clone the repository and install dependencies:
